@@ -43,19 +43,10 @@ const others = projects.filter((p) => p !== featured);
 
   <!-- 2. Research & Laboratory Experience -->
   <section class="section reveal" id="research" aria-labelledby="research-title">
-    <header class="section__head section__head--row">
-      <div>
-        <p class="eyebrow">01 · Research</p>
-        <h2 id="research-title">Research &amp; Laboratory Experience</h2>
-        <p class="muted">Select a role to expand or collapse its details.</p>
-      </div>
-      <figure class="wave-figure">
-        <canvas id="wave-canvas" width="240" height="240" aria-hidden="true"></canvas>
-        <figcaption>
-          <span>Two-source interference</span>
-          <span class="muted">Move your pointer to steer a source</span>
-        </figcaption>
-      </figure>
+    <header class="section__head">
+      <p class="eyebrow">01 · Research</p>
+      <h2 id="research-title">Research &amp; Laboratory Experience</h2>
+      <p class="muted">Select a role to expand or collapse its details.</p>
     </header>
     <ol class="timeline">
       {
@@ -128,6 +119,14 @@ const others = projects.filter((p) => p !== featured);
     <div class="project-grid project-grid--home">
       {featured && <ProjectCard project={featured} featured />}
       {others.map((p) => <ProjectCard project={p} />)}
+      <article class="card project-card wave-card">
+        <p class="card__eyebrow">Interactive</p>
+        <h3>Wave Interference</h3>
+        <p>Two circular waves add up in real time. Move your pointer over the field to steer one source.</p>
+        <figure class="wave-figure">
+          <canvas id="wave-canvas" width="320" height="200" aria-label="Two-source wave interference simulation"></canvas>
+        </figure>
+      </article>
     </div>
   </section>
 
@@ -243,11 +242,12 @@ const others = projects.filter((p) => p !== featured);
   const canvas = document.getElementById('wave-canvas') as HTMLCanvasElement | null;
   if (canvas) {
     const ctx = canvas.getContext('2d')!;
-    const N = canvas.width; // square grid, scaled up by CSS
-    const img = ctx.createImageData(N, N);
+    const W = canvas.width; // grid size, scaled by CSS
+    const H = canvas.height;
+    const img = ctx.createImageData(W, H);
     const k = 0.42; // wave number (per grid cell)
-    const s1 = { x: N * 0.32, y: N * 0.5 };
-    const s2 = { x: N * 0.68, y: N * 0.5 };
+    const s1 = { x: W * 0.32, y: H * 0.5 };
+    const s2 = { x: W * 0.68, y: H * 0.5 };
     const target = { x: s2.x, y: s2.y };
     let t = 0;
     let running = false;
@@ -261,8 +261,8 @@ const others = projects.filter((p) => p !== featured);
     function render() {
       const { pos, neg, bg } = accent();
       const d = img.data;
-      for (let y = 0; y < N; y++) {
-        for (let x = 0; x < N; x++) {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
           const r1 = Math.hypot(x - s1.x, y - s1.y);
           const r2 = Math.hypot(x - s2.x, y - s2.y);
           // Sum of two circular waves with 1/sqrt(r) falloff, roughly in [-1, 1].
@@ -270,7 +270,7 @@ const others = projects.filter((p) => p !== featured);
           const v = Math.max(-1, Math.min(1, a * 0.75));
           const c = v >= 0 ? pos : neg;
           const m = Math.abs(v) * 0.85;
-          const i = (y * N + x) * 4;
+          const i = (y * W + x) * 4;
           d[i] = bg[0] + (c[0] - bg[0]) * m;
           d[i + 1] = bg[1] + (c[1] - bg[1]) * m;
           d[i + 2] = bg[2] + (c[2] - bg[2]) * m;
@@ -301,8 +301,8 @@ const others = projects.filter((p) => p !== featured);
 
     canvas.parentElement!.addEventListener('pointermove', (e) => {
       const r = canvas.getBoundingClientRect();
-      target.x = ((e.clientX - r.left) / r.width) * N;
-      target.y = ((e.clientY - r.top) / r.height) * N;
+      target.x = ((e.clientX - r.left) / r.width) * W;
+      target.y = ((e.clientY - r.top) / r.height) * H;
       if (reduceMotion) {
         s2.x = target.x;
         s2.y = target.y;
@@ -310,8 +310,8 @@ const others = projects.filter((p) => p !== featured);
       }
     });
     canvas.parentElement!.addEventListener('pointerleave', () => {
-      target.x = N * 0.68;
-      target.y = N * 0.5;
+      target.x = W * 0.68;
+      target.y = H * 0.5;
     });
 
     render();
