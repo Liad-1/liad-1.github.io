@@ -9,7 +9,7 @@ export const profile = {
   email: 'liad101112@gmail.com',
   phone: '058-4999161',
   phoneHref: 'tel:+972584999161',
-  bio: "First-year Dean's List honoree (average 96.64) and Honors Research Program graduate at Bar-Ilan University. Experienced in experimental quantum sensing, wave physics, hardware-software synchronization, and computational simulation, leveraging 5+ years of programming alongside modern AI tools (Claude, Gemini, ChatGPT) for rapid testing and development.",
+  bio: "First-year Dean's List honoree (average 96.64) and Research Program graduate at Bar-Ilan University. Experienced in experimental quantum sensing, wave physics, hardware-software synchronization, and computational simulation, leveraging 5+ years of programming alongside modern AI tools (Claude, Gemini, ChatGPT) for rapid testing and development.",
 };
 
 export const stats = [
