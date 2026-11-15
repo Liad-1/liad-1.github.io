@@ -9,7 +9,7 @@ export const profile = {
   email: 'liad101112@gmail.com',
   phone: '058-4999161',
   phoneHref: 'tel:+972584999161',
-  bio: "First-year Dean's List honoree (average 96.64) and Research Program graduate at Bar-Ilan University. Experienced in experimental quantum sensing, wave physics, hardware-software synchronization, and computational simulation, leveraging 5+ years of programming alongside modern AI tools (Claude, Gemini, ChatGPT) for rapid testing and development.",
+  bio: "I'm an Electrical Engineering & Physics student on the Quantum Engineering track at Bar-Ilan University, a First-Year Dean's List honoree (average 96.64) and a Research Program graduate. My work sits where physics meets engineering: building optical measurement setups for quantum sensing, synchronizing lab hardware with the software that drives it, and simulating wave phenomena such as Anderson localization in metamaterials. Behind it all are 5+ years of programming in Python, MATLAB and C/C++, which I pair with modern AI tools (Claude, Gemini, ChatGPT) to automate experiments and test ideas quickly.",
 };
 
 export const stats = [

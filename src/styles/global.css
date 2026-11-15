@@ -286,12 +286,11 @@ pre {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'text visual'
-    'stats stats';
-  gap: 2rem 3rem;
-  align-items: center;
+    'text'
+    'stats';
+  gap: 2rem;
   padding: 2.5rem 0 1rem;
 }
 
@@ -332,11 +331,9 @@ pre {
   color: var(--text);
 }
 
-.hero__visual {
-  grid-area: visual;
+.wave-figure {
   margin: 0;
-  justify-self: center;
-  width: min(100%, 26rem);
+  width: min(100%, 15rem);
 }
 
 #wave-canvas {
@@ -349,7 +346,7 @@ pre {
   touch-action: pan-y;
 }
 
-.hero__visual figcaption {
+.wave-figure figcaption {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -722,16 +719,7 @@ pre {
 
 @media (max-width: 52rem) {
   .hero {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'text'
-      'visual'
-      'stats';
     padding-top: 1.5rem;
-  }
-
-  .hero__visual {
-    width: min(100%, 22rem);
   }
 
   .contact {

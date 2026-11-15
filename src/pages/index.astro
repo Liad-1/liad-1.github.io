@@ -29,14 +29,6 @@ const others = projects.filter((p) => p !== featured);
       </div>
     </div>
 
-    <figure class="hero__visual">
-      <canvas id="wave-canvas" width="240" height="240" aria-hidden="true"></canvas>
-      <figcaption>
-        <span>Two-source interference</span>
-        <span class="muted">Move your pointer to steer a source</span>
-      </figcaption>
-    </figure>
-
     <ul class="stats" aria-label="Highlights">
       {
         stats.map((s) => (
@@ -51,10 +43,19 @@ const others = projects.filter((p) => p !== featured);
 
   <!-- 2. Research & Laboratory Experience -->
   <section class="section reveal" id="research" aria-labelledby="research-title">
-    <header class="section__head">
-      <p class="eyebrow">01 · Research</p>
-      <h2 id="research-title">Research &amp; Laboratory Experience</h2>
-      <p class="muted">Select a role to expand or collapse its details.</p>
+    <header class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">01 · Research</p>
+        <h2 id="research-title">Research &amp; Laboratory Experience</h2>
+        <p class="muted">Select a role to expand or collapse its details.</p>
+      </div>
+      <figure class="wave-figure">
+        <canvas id="wave-canvas" width="240" height="240" aria-hidden="true"></canvas>
+        <figcaption>
+          <span>Two-source interference</span>
+          <span class="muted">Move your pointer to steer a source</span>
+        </figcaption>
+      </figure>
     </header>
     <ol class="timeline">
       {
@@ -238,7 +239,7 @@ const others = projects.filter((p) => p !== featured);
 <script>
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- Hero: two-source wave interference, one source follows the pointer ----
+  // ---- Research header: two-source wave interference, one source follows the pointer ----
   const canvas = document.getElementById('wave-canvas') as HTMLCanvasElement | null;
   if (canvas) {
     const ctx = canvas.getContext('2d')!;
