@@ -6,6 +6,16 @@
     <title>Quicksort Graphics (C)</title>
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <!-- Adds the COOP/COEP headers that pthreads (SharedArrayBuffer) need; GitHub Pages can't set them. -->
+    <script>
+      // Restart by loading a fresh URL: iOS Safari can serve location.reload() from its cache,
+      // skipping the service worker, so the page comes back without the COOP/COEP headers.
+      function freshLoad() {
+        const url = new URL(location.href);
+        url.searchParams.set('run', Date.now());
+        location.replace(url);
+      }
+      window.coi = { doReload: freshLoad };
+    </script>
     <script src="../coi-serviceworker.js"></script>
     <style>
       :root {
@@ -89,7 +99,7 @@
         <div id="status">Loading…</div>
       </div>
       <div class="actions">
-        <button class="btn btn--primary" type="button" onclick="location.reload()">↻ Restart with a new array</button>
+        <button class="btn btn--primary" type="button" onclick="freshLoad()">↻ Restart with a new array</button>
         <a class="btn" href="https://github.com/Liad-1/quicksort-graphics-C">View source on GitHub</a>
       </div>
     </main>
@@ -101,11 +111,23 @@
         printErr(text) { if (!text.startsWith('WARNING: using emscripten GL')) console.error(text); },
       };
       if (window.crossOriginIsolated) {
+        sessionStorage.removeItem('coi-retry');
         const s = document.createElement('script');
         s.src = 'quicksort.js';
         document.body.appendChild(s);
       } else if (!window.isSecureContext || !navigator.serviceWorker) {
         status.textContent = 'This demo needs SharedArrayBuffer, which this browser or window (e.g. private mode) does not allow.';
+      } else if (navigator.serviceWorker.controller) {
+        // The service worker controls the page but the headers are missing (the page came from cache).
+        // Load a fresh copy once; if that fails too, let the user retry.
+        if (!sessionStorage.getItem('coi-retry')) {
+          sessionStorage.setItem('coi-retry', '1');
+          status.textContent = 'Preparing…';
+          freshLoad();
+        } else {
+          sessionStorage.removeItem('coi-retry');
+          status.innerHTML = 'Couldn’t start the demo. <a href="#" onclick="freshLoad(); return false;">Tap to reload</a>.';
+        }
       } else {
         // coi-serviceworker is installing and will reload the page once it is in control.
         status.textContent = 'Preparing…';
