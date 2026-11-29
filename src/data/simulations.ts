@@ -54,6 +54,16 @@ export const simulations: Simulation[] = [
       { label: 'Period', latex: '\\frac{2\\pi}{w}' },
     ],
   },
+  {
+    slug: 'falling-ladder',
+    title: 'Falling Ladder',
+    description:
+      'A ladder sliding down a wall: its top stays on the wall (the y-axis) and its foot on the floor (the x-axis) as its angle θ from the wall grows from 0 to π/2.',
+    tags: ['Desmos', 'Classical mechanics', 'Kinematics'],
+    desmosId: 'ztoysefbgf',
+    variables: [{ name: 'L', label: 'L', hint: 'sets the ladder length', min: 0.5, max: 6, step: 0.1 }],
+    time: { name: 't', label: 'θ', period: '\\frac{\\pi}{2}' },
+  },
 ];
 
 export const desmosUrl = (s: Simulation) => `https://www.desmos.com/calculator/${s.desmosId}`;
