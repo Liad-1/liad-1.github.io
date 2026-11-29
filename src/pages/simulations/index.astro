@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SimulationCard from '../../components/SimulationCard.astro';
+import { simulations } from '../../data/simulations';
+---
+
+<BaseLayout title="Physics simulations" description="Interactive physics simulations by Liad, built in Desmos.">
+  <h1>Physics simulations</h1>
+  <p class="muted">Interactive physics models I built in Desmos. Launch one to run it here.</p>
+  <div class="project-grid">
+    {simulations.map((simulation) => <SimulationCard simulation={simulation} />)}
+  </div>
+</BaseLayout>

@@ -20,6 +20,7 @@ npm run check    # type-check .astro and .ts files
 public/                 Static files served as-is (favicon, robots.txt, images)
 src/
 ├── consts.ts           Site title and description
+├── data/simulations.ts Desmos simulations: add one by appending an entry with its graph ID
 ├── layouts/            Page shell and metadata
 ├── pages/index.astro   The only page
 └── styles/global.css   Global styles and light/dark color variables

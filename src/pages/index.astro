@@ -4,7 +4,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import { GITHUB_URL, LINKEDIN_URL, RESUME_PATH } from '../consts';
 import { projects } from '../data/projects';
-import { profile, stats, experience, skills, education, languages } from '../data/profile';
+import { profile, about, siteGuide, stats, experience, skills, education, languages } from '../data/profile';
 import { withBase } from '../utils/url';
 
 const featured = projects.find((p) => p.title.startsWith('Minesweeper')) ?? projects[0];
@@ -12,39 +12,45 @@ const others = projects.filter((p) => p !== featured);
 ---
 
 <BaseLayout wide>
-  <!-- 1. Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="hero__text">
-      <p class="eyebrow">{profile.headline.split(' | ')[0]}</p>
-      <h1 id="hero-title">Hi, I'm <span class="accent-text">{profile.name}</span>.</h1>
-      <p class="lead">{profile.tagline}</p>
-      <p class="hero__bio">{profile.bio}</p>
-      <p class="hero__roles">
-        {profile.headline.split(' | ').slice(1).map((r) => <span>{r}</span>)}
-      </p>
-      <div class="actions">
-        <a class="btn btn--primary" href="#research">View Research &amp; Projects</a>
-        <a class="btn" href={GITHUB_URL}><Icon name="github" /> Explore GitHub</a>
-        <a class="btn" href="#contact"><Icon name="mail" /> Contact Me</a>
+  <!-- 1. About Me -->
+  <section class="section section--first" id="about" aria-labelledby="about-title">
+    <header class="section__head">
+      <p class="eyebrow">01 · About</p>
+      <h1 id="about-title">Personal Website - Liad Or</h1>
+    </header>
+    <div class="about">
+      <div class="about__text">
+        {about.map((p) => <p>{p}</p>)}
+        <ul class="stats" aria-label="Highlights">
+          {
+            stats.map((s) => (
+              <li class="stat">
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </li>
+            ))
+          }
+        </ul>
       </div>
+      <aside class="card about__guide" aria-labelledby="guide-title">
+        <h3 id="guide-title">What You'll Find Here</h3>
+        <ul>
+          {
+            siteGuide.map((g) => (
+              <li>
+                <a href={withBase(g.href)}>{g.label}</a>: {g.text}
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
     </div>
-
-    <ul class="stats" aria-label="Highlights">
-      {
-        stats.map((s) => (
-          <li class="stat">
-            <strong>{s.value}</strong>
-            <span>{s.label}</span>
-          </li>
-        ))
-      }
-    </ul>
   </section>
 
   <!-- 2. Research & Laboratory Experience -->
   <section class="section reveal" id="research" aria-labelledby="research-title">
     <header class="section__head">
-      <p class="eyebrow">01 · Research</p>
+      <p class="eyebrow">02 · Research</p>
       <h2 id="research-title">Research &amp; Laboratory Experience</h2>
       <p class="muted">Select a role to expand or collapse its details.</p>
     </header>
@@ -86,7 +92,7 @@ const others = projects.filter((p) => p !== featured);
   <!-- 3. Technical Skills -->
   <section class="section reveal" id="skills" aria-labelledby="skills-title">
     <header class="section__head">
-      <p class="eyebrow">02 · Toolkit</p>
+      <p class="eyebrow">03 · Toolkit</p>
       <h2 id="skills-title">Technical Skills &amp; Toolkit</h2>
     </header>
     <div class="skill-grid">
@@ -110,7 +116,7 @@ const others = projects.filter((p) => p !== featured);
   <section class="section reveal" id="projects" aria-labelledby="projects-title">
     <header class="section__head section__head--row">
       <div>
-        <p class="eyebrow">03 · Software</p>
+        <p class="eyebrow">04 · Software</p>
         <h2 id="projects-title">Projects</h2>
         <p class="muted">Simulations, algorithms and games, each runnable in the browser.</p>
       </div>
@@ -133,7 +139,7 @@ const others = projects.filter((p) => p !== featured);
   <!-- 4. Education -->
   <section class="section reveal" id="education" aria-labelledby="education-title">
     <header class="section__head">
-      <p class="eyebrow">04 · Background</p>
+      <p class="eyebrow">05 · Background</p>
       <h2 id="education-title">Education &amp; Background</h2>
     </header>
     <div class="edu-grid">
@@ -176,7 +182,7 @@ const others = projects.filter((p) => p !== featured);
   <section class="section reveal" id="contact" aria-labelledby="contact-title">
     <div class="contact">
       <div>
-        <p class="eyebrow">05 · Contact</p>
+        <p class="eyebrow">06 · Contact</p>
         <h2 id="contact-title">Let's talk.</h2>
         <p class="muted">
           Open to research collaborations, lab engineering and software roles. Email is the fastest way to reach me.

@@ -1,0 +1,22 @@
+---
+import { desmosUrl, type Simulation } from '../data/simulations';
+import { withBase } from '../utils/url';
+
+interface Props {
+  simulation: Simulation;
+}
+
+const { simulation } = Astro.props;
+---
+
+<article class="card project-card">
+  <h3>{simulation.title}</h3>
+  <p>{simulation.description}</p>
+  <ul class="tags">
+    {simulation.tags.map((tag) => <li>{tag}</li>)}
+  </ul>
+  <p class="card__links">
+    <a class="btn btn--primary" href={withBase(`/simulations/${simulation.slug}/`)}>▶ Launch</a>
+    <a href={desmosUrl(simulation)}>Open in Desmos →</a>
+  </p>
+</article>

@@ -1,0 +1,367 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  DESMOS_API_URL,
+  desmosUrl,
+  fetchDesmosState,
+  simulations,
+  type Simulation,
+} from '../../data/simulations';
+import { withBase } from '../../utils/url';
+
+export function getStaticPaths() {
+  return simulations.map((simulation) => ({ params: { slug: simulation.slug }, props: { simulation } }));
+}
+
+interface Props {
+  simulation: Simulation;
+}
+
+const { simulation } = Astro.props;
+// Read the graph from Desmos when the site builds, so edits there appear on the next deploy.
+const state = await fetchDesmosState(simulation);
+const config = {
+  state,
+  variables: simulation.variables,
+  time: simulation.time ?? null,
+  readouts: simulation.readouts ?? [],
+};
+---
+
+<BaseLayout title={simulation.title} description={simulation.description} wide>
+  <a class="sim-back" href={withBase('/simulations/')}>← Back to physics simulations</a>
+  <h1>{simulation.title}</h1>
+  <p class="muted">{simulation.description}</p>
+
+  <div class="sim">
+    <div class="sim-stage" id="calculator"></div>
+
+    <aside class="sim-panel" aria-label="Simulation controls">
+      {
+        simulation.time && (
+          <fieldset class="sim-group">
+            <legend>Time</legend>
+            <div class="sim-play">
+              <button type="button" class="btn btn--primary" id="sim-play">▶ Play</button>
+              <label class="sim-speed">
+                Speed
+                <select id="sim-speed">
+                  <option value="0.25">0.25×</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+            </div>
+            <div class="sim-var">
+              <label for="sim-time">
+                <span class="sim-var__name">{simulation.time.label}</span>
+                <span class="sim-var__hint">time within one period</span>
+              </label>
+              <input type="range" id="sim-time" min="0" max="1" step="0.001" value="0" />
+              <output id="sim-time-out">0.00</output>
+            </div>
+          </fieldset>
+        )
+      }
+
+      <fieldset class="sim-group">
+        <legend>Parameters</legend>
+        {
+          simulation.variables.map((v, i) => (
+            <div class="sim-var">
+              <label for={`sim-var-${i}`}>
+                <span class="sim-var__name" set:html={v.label} />
+                {v.hint && <span class="sim-var__hint">{v.hint}</span>}
+              </label>
+              <input type="range" id={`sim-var-${i}`} min={v.min} max={v.max} step={v.step} />
+              <input
+                type="number"
+                class="sim-var__num"
+                id={`sim-num-${i}`}
+                step={v.step}
+                aria-label={`${v.hint ?? v.name} value`}
+              />
+            </div>
+          ))
+        }
+      </fieldset>
+
+      {
+        simulation.readouts && simulation.readouts.length > 0 && (
+          <dl class="sim-readouts">
+            {simulation.readouts.map((r, i) => (
+              <div>
+                <dt>{r.label}</dt>
+                <dd id={`sim-readout-${i}`}>…</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+
+      <p class="sim-actions">
+        <button type="button" class="btn" id="sim-reset">Reset</button>
+        <a class="btn" href={desmosUrl(simulation)}>Open in Desmos →</a>
+      </p>
+    </aside>
+  </div>
+  <p class="muted" id="sim-error" hidden>
+    The simulation couldn't load. <a href={desmosUrl(simulation)}>Open it in Desmos</a> instead.
+  </p>
+</BaseLayout>
+
+<script is:inline src={DESMOS_API_URL}></script>
+<script is:inline define:vars={{ config }}>
+  (function () {
+    var stage = document.getElementById('calculator');
+    if (!window.Desmos) {
+      document.getElementById('sim-error').hidden = false;
+      document.querySelector('.sim').hidden = true;
+      return;
+    }
+
+    var calc = Desmos.GraphingCalculator(stage, {
+      expressions: false,
+      settingsMenu: false,
+      keypad: false,
+      border: false,
+    });
+    calc.setState(config.state);
+
+    var list = config.state.expressions.list;
+    function fmt(x) {
+      return Number.isFinite(x) ? String(Math.round(x * 1000) / 1000) : '–';
+    }
+    // Find the expression `name=<number>` that defines a variable.
+    function findDef(name) {
+      var prefix = name + '=';
+      for (var i = 0; i < list.length; i++) {
+        var latex = list[i].latex || '';
+        if (latex.indexOf(prefix) === 0) {
+          return { id: list[i].id, value: parseFloat(latex.slice(prefix.length)) };
+        }
+      }
+      return null;
+    }
+
+    // Parameter sliders: each one rewrites its `name=value` expression in the graph.
+    var vars = config.variables.map(function (v, i) {
+      var def = findDef(v.name);
+      return {
+        v: v,
+        id: def && def.id,
+        initial: def ? def.value : v.min,
+        range: document.getElementById('sim-var-' + i),
+        num: document.getElementById('sim-num-' + i),
+      };
+    });
+    function setVar(item, value) {
+      if (!Number.isFinite(value)) return;
+      item.range.value = value;
+      item.num.value = value;
+      if (item.id) calc.setExpression({ id: item.id, latex: item.v.name + '=' + value });
+    }
+    vars.forEach(function (item) {
+      setVar(item, item.initial);
+      item.range.addEventListener('input', function () {
+        setVar(item, parseFloat(item.range.value));
+      });
+      item.num.addEventListener('change', function () {
+        setVar(item, parseFloat(item.num.value));
+      });
+    });
+
+    // Live readouts computed by Desmos (e.g. ω).
+    config.readouts.forEach(function (r, i) {
+      var out = document.getElementById('sim-readout-' + i);
+      var h = calc.HelperExpression({ latex: r.latex });
+      h.observe('numericValue', function () {
+        out.textContent = fmt(h.numericValue);
+      });
+    });
+
+    // Time: the page's slider and Play button drive the graph's time variable.
+    var t = config.time;
+    if (t) {
+      var def = findDef(t.name);
+      var timeRange = document.getElementById('sim-time');
+      var timeOut = document.getElementById('sim-time-out');
+      var playBtn = document.getElementById('sim-play');
+      var speedSel = document.getElementById('sim-speed');
+      var period = 1;
+      var time = def ? def.value : 0;
+      var playing = false;
+      var last = 0;
+
+      var setTime = function (value) {
+        time = value;
+        timeRange.value = value;
+        timeOut.textContent = value.toFixed(2);
+        if (def) calc.setExpression({ id: def.id, latex: t.name + '=' + value.toFixed(4) });
+      };
+      var periodHelper = calc.HelperExpression({ latex: t.period });
+      periodHelper.observe('numericValue', function () {
+        var p = periodHelper.numericValue;
+        if (Number.isFinite(p) && p > 0) {
+          period = p;
+          timeRange.max = p;
+          if (time > p) setTime(time % p);
+        }
+      });
+      setTime(time);
+
+      timeRange.addEventListener('input', function () {
+        setTime(parseFloat(timeRange.value));
+      });
+      var frame = function (now) {
+        if (!playing) return;
+        var dt = last ? (now - last) / 1000 : 0;
+        last = now;
+        setTime((time + dt * parseFloat(speedSel.value)) % period);
+        requestAnimationFrame(frame);
+      };
+      playBtn.addEventListener('click', function () {
+        playing = !playing;
+        playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play';
+        last = 0;
+        if (playing) requestAnimationFrame(frame);
+      });
+    }
+
+    document.getElementById('sim-reset').addEventListener('click', function () {
+      vars.forEach(function (item) {
+        setVar(item, item.initial);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .sim-back {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+  }
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+  .sim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .sim[hidden] {
+    display: none;
+  }
+  @media (max-width: 52rem) {
+    .sim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .sim-stage {
+    height: min(80vh, 46rem);
+    min-height: 22rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+  }
+  .sim-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .sim-group {
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .sim-group legend {
+    padding: 0 0.35rem;
+    font-weight: 600;
+  }
+  .sim-play {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .sim-speed {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .sim-var {
+    display: grid;
+    grid-template-columns: 1fr 4.75rem;
+    grid-template-areas: 'label label' 'range num';
+    align-items: center;
+    column-gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+  .sim-var label {
+    grid-area: label;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .sim-var input[type='range'] {
+    grid-area: range;
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .sim-var output,
+  .sim-var__num {
+    grid-area: num;
+    font: 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .sim-var__num {
+    width: 100%;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+  }
+  .sim-var__name {
+    font-style: italic;
+    font-weight: 600;
+  }
+  .sim-var__hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .sim-readouts {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .sim-readouts dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .sim-readouts dd {
+    margin: 0;
+    font: 1rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  select {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    padding: 0.15rem 0.3rem;
+  }
+</style>

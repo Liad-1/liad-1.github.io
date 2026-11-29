@@ -15,6 +15,7 @@ export const NAV_LINKS = [
   { href: '/#research', label: 'Research' },
   { href: '/#skills', label: 'Skills' },
   { href: '/#projects', label: 'Projects' },
+  { href: '/simulations', label: 'Physics simulations' },
   { href: '/#education', label: 'Education' },
   { href: '/letters', label: 'Letters' },
   { href: '/#contact', label: 'Contact' },

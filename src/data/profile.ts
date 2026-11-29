@@ -2,15 +2,51 @@
 
 export const profile = {
   name: 'Liad Or',
-  headline:
-    'Electrical Engineering & Physics (Quantum Track) Undergrad | Quantum Sensing & Wave-Physics Researcher | Software & Hardware Developer',
-  tagline: 'Bridging Quantum Physics, Wave Optics, and Software Engineering.',
   location: 'Ness-Ziona, Israel',
   email: 'liad101112@gmail.com',
   phone: '058-4999161',
   phoneHref: 'tel:+972584999161',
-  bio: "I'm an Electrical Engineering & Physics student on the Quantum Engineering track at Bar-Ilan University, a First-Year Dean's List honoree (average 96.64) and a Research Program graduate. My work sits where physics meets engineering: building optical measurement setups for quantum sensing, synchronizing lab hardware with the software that drives it, and simulating wave phenomena such as Anderson localization in metamaterials. Behind it all are 5+ years of programming in Python, MATLAB and C/C++, which I pair with modern AI tools (Claude, Gemini, ChatGPT) to automate experiments and test ideas quickly.",
 };
+
+// "About Me" section at the top of the home page.
+export const about = [
+  "My name is Liad Or, an Electrical Engineering & Physics undergraduate on the Quantum Engineering track at Bar-Ilan University. Based in Ness-Ziona, Israel. My first academic year earned me a place on the Dean's List with a 96.64 average, and I completed two summers in the university's Summer Research Program, followed by a year-long research internship.",
+  "I'm most at home where physics meets engineering. In the lab, that means building optical setups for quantum sensing, connecting hardware to the software that controls it, and simulating how waves behave in engineered materials. Outside the lab, I write software for the same reason: to turn an idea into something I can test, watch and improve.",
+];
+
+// "What You'll Find Here": one entry per part of the site. `href` is an internal path.
+export const siteGuide = [
+  {
+    label: 'Research & Laboratory Experience',
+    href: '/#research',
+    text: "my current work as an Experimental Systems Engineer in Dr. Yossef Panfil's Quantum Sensing Lab, where I work on ODMR, single-photon counting (TCSPC), 4f confocal optics and automated data acquisition. Also my research internship in Prof. Patrick Sebbah's Wave-Physics Lab, where I synchronized lab hardware, cut scanning time by 25%, and used COMSOL to design a metamaterial plate that showed Anderson localization.",
+  },
+  {
+    label: 'Technical Skills',
+    href: '/#skills',
+    text: 'Python, MATLAB, C/C++, Java and Bash; lab systems including Swabian Instruments hardware and COMSOL Multiphysics; databases; and AI-assisted workflows for automation and fast testing.',
+  },
+  {
+    label: 'Software Projects',
+    href: '/projects',
+    text: "simulations, algorithms and games I've built, each runnable in the browser.",
+  },
+  {
+    label: 'Physics Simulations',
+    href: '/simulations',
+    text: 'interactive physics models where you control every parameter.',
+  },
+  {
+    label: 'Letters & Awards',
+    href: '/letters',
+    text: 'letters of recommendation and academic honors.',
+  },
+  {
+    label: 'Contact',
+    href: '/#contact',
+    text: 'a way to reach me about research, collaboration or engineering roles.',
+  },
+];
 
 export const stats = [
   { value: '96.64', label: "Dean's List average" },
