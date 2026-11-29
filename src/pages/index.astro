@@ -3,12 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import { GITHUB_URL, LINKEDIN_URL, RESUME_PATH } from '../consts';
+import SimulationCard from '../components/SimulationCard.astro';
 import { projects } from '../data/projects';
+import { simulations } from '../data/simulations';
 import { profile, about, siteGuide, stats, experience, skills, education, languages } from '../data/profile';
 import { withBase } from '../utils/url';
 
 const featured = projects.find((p) => p.title.startsWith('Minesweeper')) ?? projects[0];
 const others = projects.filter((p) => p !== featured);
+const featuredSims = simulations.slice(0, 3);
 ---
 
 <BaseLayout wide>
@@ -136,10 +139,25 @@ const others = projects.filter((p) => p !== featured);
     </div>
   </section>
 
+  <!-- Physics Simulations -->
+  <section class="section reveal" id="simulations" aria-labelledby="simulations-title">
+    <header class="section__head section__head--row">
+      <div>
+        <p class="eyebrow">05 · Physics</p>
+        <h2 id="simulations-title">Physics Simulations</h2>
+        <p class="muted">Interactive physics models where you control every parameter.</p>
+      </div>
+      <a class="link-arrow" href={withBase('/simulations')}>All simulations <Icon name="arrow" size={16} /></a>
+    </header>
+    <div class="project-grid project-grid--home">
+      {featuredSims.map((s) => <SimulationCard simulation={s} />)}
+    </div>
+  </section>
+
   <!-- 4. Education -->
   <section class="section reveal" id="education" aria-labelledby="education-title">
     <header class="section__head">
-      <p class="eyebrow">05 · Background</p>
+      <p class="eyebrow">06 · Background</p>
       <h2 id="education-title">Education &amp; Background</h2>
     </header>
     <div class="edu-grid">
@@ -182,7 +200,7 @@ const others = projects.filter((p) => p !== featured);
   <section class="section reveal" id="contact" aria-labelledby="contact-title">
     <div class="contact">
       <div>
-        <p class="eyebrow">06 · Contact</p>
+        <p class="eyebrow">07 · Contact</p>
         <h2 id="contact-title">Let's talk.</h2>
         <p class="muted">
           Open to research collaborations, lab engineering and software roles. Email is the fastest way to reach me.
