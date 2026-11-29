@@ -14,7 +14,9 @@
         url.searchParams.set('run', Date.now());
         location.replace(url);
       }
-      window.coi = { doReload: freshLoad };
+      // Always use COEP require-corp: Safari does not support "credentialless", and every file
+      // these demos load is same-origin, so require-corp works in all browsers.
+      window.coi = { doReload: freshLoad, coepCredentialless: () => false };
     </script>
     <script src="../coi-serviceworker.js"></script>
     <style>

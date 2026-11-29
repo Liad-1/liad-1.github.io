@@ -26,3 +26,9 @@ Thumbs.db
 
 # downloaded build tools (TeaVM)
 .cache/
+
+# graphify knowledge graph output (rebuilt locally)
+graphify-out/
+
+# personal Claude Code settings
+.claude/settings.local.json

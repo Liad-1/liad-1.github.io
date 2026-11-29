@@ -1,0 +1,8 @@
+# Generated build output (compiled from wasm/ sources) - noise in the graph
+public/demos/pathfinder/pathfinder.js
+public/demos/quicksort/quicksort.js
+public/demos/binarytree/binarytree.js
+# Vendored third-party script
+public/demos/coi-serviceworker.js
+# graphify's own output
+graphify-out/
